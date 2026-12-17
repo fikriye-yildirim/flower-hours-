@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flower Hours | Online Çiçek Butiği</title>
+    <meta name="description" content="Flower Hours — Orkide, zambak, ev çiçekleri ve bahçe çiçeklerinde aynı gün teslimat ve güvenli online kartla ödeme.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ödeme Dönüş Bildirim Bandı -->
+    <div id="payment-banner" class="payment-banner hidden">
+        <div class="payment-banner-inner">
+            <span id="payment-banner-text"></span>
+            <button onclick="odemeBandiniKapat()" aria-label="Kapat">&times;</button>
+        </div>
+    </div>
+
+    <!-- Üst Menü -->
+    <header id="site-header">
+        <a href="#ana-ekran" class="logo">
+            <span class="logo-dot"></span>
+            Flower Hours
+        </a>
+
+        <nav class="nav-links" id="nav-links">
+            <a href="#kategoriler" onclick="mobilMenuKapat()">Kategoriler</a>
+            <a href="#cicekler" onclick="mobilMenuKapat()">Tüm Çiçekler</a>
+            <a href="#neden-biz" onclick="mobilMenuKapat()">Neden Biz</a>
+            <a href="#iletisim" onclick="mobilMenuKapat()">İletişim</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="icon-pill-btn" onclick="favorileriGoster()" title="Favorilerim" aria-label="Favorilerim">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="favori-sayisi">0</span>
+            </button>
+
+            <button class="cart-btn" onclick="sepetGoster()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span>Sepet</span>
+                <span class="cart-badge" id="sepet-sayisi">0</span>
+            </button>
+
+            <button class="mobile-menu-btn" onclick="mobilMenuToggle()" aria-label="Menüyü aç">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Tam Ekran Blurlu Çiçek Arka Planlı Karşılama Alanı (Hero) -->
+    <section id="ana-ekran" class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="hero-content">
+            <span class="hero-badge">✦ Taze &amp; Canlı Çiçek Butiği ✦</span>
+            <h1>Flower Hours</h1>
+            <p>Doğanın en zarif, en canlı dokunuşları aynı gün kapınızda.</p>
+            <div class="hero-actions">
+                <a href="#kategoriler" class="explore-btn">Kategorileri Gör</a>
+                <a href="#cicekler" class="secondary-hero-btn">Tüm Çiçekler</a>
+            </div>
+
+            <div class="hero-trust">
+                <div class="trust-item">
+                    <span>🚚</span>
+                    <span>Aynı Gün Teslimat</span>
+                </div>
+                <div class="trust-item">
+                    <span>💐</span>
+                    <span>%100 Taze Çiçek</span>
+                </div>
+                <div class="trust-item">
+                    <span>🔒</span>
+                    <span>iyzico &amp; Stripe Güvenli Ödeme</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 Ana Kategori Bölümü -->
+    <section id="kategoriler" class="section-block">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">4 ÖZEL KOLEKSİYON</span>
+                <h2>Çiçek Kategorilerimiz</h2>
+                <p class="section-subtitle">
+                    Orkide, Zambak, Ev Çiçekleri ve Bahçe Çiçekleri koleksiyonlarımızı keşfedin.
+                </p>
+            </div>
+
+            <div class="category-grid" id="category-grid"></div>
+        </div>
+    </section>
+
+    <!-- Ürün Kataloğu Bölümü -->
+    <section id="cicekler" class="section-block catalog-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">ONLİNE MAĞAZA</span>
+                <h2>Taze Çiçek Seçeneklerimiz</h2>
+                <p class="section-subtitle">
+                    Tüm siparişlerde ücretsiz aynı gün teslimat! Kendi fotoğraflarınızı denemek için "+ Fotoğraf Ekle" butonunu kullanabilirsiniz.
+                </p>
+            </div>
+
+            <!-- Filtre, Arama ve Sıralama Çubuğu -->
+            <div class="catalog-toolbar">
+                <div class="filter-pills" id="filter-pills"></div>
+
+                <div class="toolbar-controls">
+                    <div class="search-wrap">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="search" id="arama-input" placeholder="Çiçek ara...">
+                    </div>
+
+                    <select id="siralama-select" aria-label="Sıralama">
+                        <option value="onerilen">Önerilen</option>
+                        <option value="fiyat-artan">Fiyat: Düşükten Yükseğe</option>
+                        <option value="fiyat-azalan">Fiyat: Yüksekten Düşüğe</option>
+                    </select>
+
+                    <button class="btn-add-custom" onclick="ozelUrunModalAc()">+ Fotoğraf Ekle</button>
+                </div>
+            </div>
+
+            <!-- Ürün Kartları -->
+            <div class="catalog-grid" id="catalog-grid"></div>
+
+            <!-- Daha Fazla Çeşit İçin İletişim Kutusu -->
+            <div class="more-varieties-banner">
+                <div class="more-varieties-text">
+                    <span class="more-badge">🌿 Çok Daha Fazlası Mağazamızda</span>
+                    <h3>Daha fazla çiçek ve bitki seçeneği için bize ulaşabilirsiniz!</h3>
+                    <p>
+                        Sitemizde listelenmeyen birçok farklı mevsimlik çiçek, özel saksı bitkisi ve nadir çeşit mağazamızda sizi bekliyor. Aradığınız çiçeği sormak için bizi arayabilir veya WhatsApp'tan yazabilirsiniz.
+                    </p>
+                </div>
+                <div class="more-varieties-actions">
+                    <a href="tel:+905061114721" class="more-btn-call">📞 0506 111 47 21</a>
+                    <a href="https://wa.me/905061114721?text=Merhaba%20Flower%20Hours%2C%20di%C4%9Fer%20%C3%A7i%C3%A7ek%20%C3%A7e%C5%9Fitleriniz%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F" target="_blank" rel="noopener" class="more-btn-wa">💬 WhatsApp'tan Ulaş</a>
+                    <a href="mailto:cicekevi86@gmail.com" class="more-btn-mail">✉️ cicekevi86@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Neden Flower Hours -->
+    <section id="neden-biz" class="section-block features-section">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon f-magenta">🌸</div>
+                    <h3>Canlı Saksı Çiçekleri</h3>
+                    <p>Özenle seçilmiş, sağlıklı ve uzun ömürlü canlı saksı çiçekleri ve salon bitkileri.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon f-coral">⚡</div>
+                    <h3>Aynı Gün Teslimat</h3>
+                    <p>Seçtiğiniz tarih ve saat aralığında özel çiçek kuryemizle güvenle teslim.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon f-emerald">💳</div>
+                    <h3>Güvenli Kart Ödeme</h3>
+                    <p>iyzico ve Stripe 256-bit SSL korumalı online kredi/banka kartı ödeme altyapısı.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon f-gold">💌</div>
+                    <h3>Ücretsiz Hediye Kartı</h3>
+                    <p>Siparişinizle birlikte sevdiklerinize özel çiçek notunuzu şık kartla iletiyoruz.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi / İletişim -->
+    <footer id="iletisim" class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo">Flower Hours</div>
+                <p>Doğanın en canlı renklerini modern butik tasarımlarla buluşturuyoruz. Özel günlerinizde yanınızdayız.</p>
+                <div class="payment-badges">
+                    <span>iyzico</span>
+                    <span>Stripe</span>
+                    <span>VISA</span>
+                    <span>Mastercard</span>
+                    <span>256-bit SSL</span>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Kategoriler</h4>
+                <a href="#cicekler" onclick="kategoriFiltrele('orkide')">Orkide</a>
+                <a href="#cicekler" onclick="kategoriFiltrele('zambak')">Zambak</a>
+                <a href="#cicekler" onclick="kategoriFiltrele('ev-cicekleri')">Ev Çiçekleri</a>
+                <a href="#cicekler" onclick="kategoriFiltrele('bahce-cicekleri')">Bahçe Çiçekleri</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>İletişim &amp; Çalışma Saatleri</h4>
+                <p>Her gün: 09:00 – 21:00</p>
+                <a href="mailto:cicekevi86@gmail.com">E-posta: cicekevi86@gmail.com</a>
+                <a href="tel:+905061114721">Telefon: 0506 111 47 21</a>
+                <p>İstanbul, Türkiye</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 <strong>Flower Hours</strong> — Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <!-- Sepet Yan Paneli (Drawer) -->
+    <div id="sepet-overlay" class="modal-overlay hidden" onclick="sepetKapat()"></div>
+    <aside id="sepet-panel" class="cart-drawer" aria-label="Alışveriş Sepeti">
+        <div class="drawer-header">
+            <h3>Sepetiniz</h3>
+            <button class="close-btn" onclick="sepetKapat()" aria-label="Sepeti kapat">&times;</button>
+        </div>
+
+        <div class="shipping-progress-box">
+            <p id="kargo-durum-metni">🎉 Tüm siparişlerde aynı gün teslimat ücretsizdir!</p>
+            <div class="shipping-bar">
+                <div id="kargo-progress" class="shipping-bar-fill" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <div id="sepet-listesi" class="drawer-body"></div>
+
+        <div class="drawer-footer">
+            <div class="summary-line">
+                <span>Ara Toplam</span>
+                <span id="sepet-ara-toplam">0 TL</span>
+            </div>
+            <div class="summary-line">
+                <span>Teslimat</span>
+                <span id="sepet-kargo">Ücretsiz</span>
+            </div>
+            <div class="total-row">
+                <span>Genel Toplam</span>
+                <strong id="sepet-toplam">0 TL</strong>
+            </div>
+            <button class="checkout-btn" id="odemeye-gec-btn" onclick="odemeModalAc()">
+                Güvenli Ödemeye Geç
+            </button>
+        </div>
+    </aside>
+
+    <!-- Ürün Hızlı Bakış (Quick View) Modalı -->
+    <div id="urun-modal" class="modal-backdrop hidden" onclick="urunModalKapat()">
+        <div class="modal-card quickview-card" onclick="event.stopPropagation()">
+            <button class="modal-close-dark" onclick="urunModalKapat()" aria-label="Kapat">&times;</button>
+            <div class="quickview-grid">
+                <div class="quickview-img">
+                    <img id="qv-img" src="" alt="">
+                </div>
+                <div class="quickview-body">
+                    <span class="qv-cat" id="qv-cat"></span>
+                    <h3 id="qv-title"></h3>
+                    <div class="qv-prices">
+                        <strong id="qv-price"></strong>
+                        <del id="qv-old-price"></del>
+                    </div>
+                    <p id="qv-desc"></p>
+                    <div class="qv-perks">
+                        <span>✓ Taze çiçek garantisi</span>
+                        <span>✓ Ücretsiz özel hediye notu</span>
+                    </div>
+                    <button class="checkout-btn" id="qv-add-btn">Sepete Ekle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kendi Fotoğrafını Ekleme Modalı -->
+    <div id="ozel-urun-modal" class="modal-backdrop hidden" onclick="ozelUrunModalKapat()">
+        <div class="modal-card form-modal" onclick="event.stopPropagation()">
+            <div class="modal-top">
+                <h3>Kategoriye Fotoğraf Ekle</h3>
+                <button class="close-btn dark" onclick="ozelUrunModalKapat()" aria-label="Kapat">&times;</button>
+            </div>
+            <p class="modal-hint">
+                Kendi çiçek fotoğraflarınızı hemen burada önizleyebilirsiniz. Kalıcı olarak tüm ziyaretçilere göstermek için fotoğrafı <code>resimler/</code> klasörüne koyup <code>products.js</code> dosyasından ekleyebilirsiniz.
+            </p>
+            <form id="ozel-urun-form" class="styled-form">
+                <label>
+                    Kategori Seçin
+                    <select id="ozel-kategori" required>
+                        <option value="orkide">🌸 Orkide</option>
+                        <option value="zambak">🌺 Zambak</option>
+                        <option value="ev-cicekleri">🌿 Ev Çiçekleri</option>
+                        <option value="bahce-cicekleri">🌻 Bahçe Çiçekleri</option>
+                    </select>
+                </label>
+                <div class="form-row">
+                    <label>
+                        Çiçek Adı
+                        <input type="text" id="ozel-ad" placeholder="Örn: Mor Özel Orkide" required>
+                    </label>
+                    <label>
+                        Fiyat (TL)
+                        <input type="number" id="ozel-fiyat" placeholder="790" min="50" required>
+                    </label>
+                </div>
+                <label>
+                    Kısa Açıklama
+                    <input type="text" id="ozel-aciklama" placeholder="Örn: Özel tasarım saksıda taze çiçek aranjmanı">
+                </label>
+                <label class="file-drop-label">
+                    <span>📷 Bilgisayarınızdan Fotoğraf Seçin</span>
+                    <input type="file" id="ozel-dosya" accept="image/*" required>
+                    <small id="ozel-dosya-adi">JPG, PNG veya WEBP</small>
+                </label>
+                <button type="submit" class="checkout-btn">Kategoriye Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Online Ödeme & Teslimat Modalı (iyzico & Stripe) -->
+    <div id="odeme-modal" class="modal-backdrop hidden" onclick="odemeModalKapat()">
+        <div class="modal-card checkout-modal" onclick="event.stopPropagation()">
+            <div class="modal-top">
+                <h3>Teslimat &amp; Online Kartla Ödeme</h3>
+                <button class="close-btn dark" onclick="odemeModalKapat()" aria-label="Kapat">&times;</button>
+            </div>
+
+            <form id="odeme-form" class="styled-form">
+                <div class="checkout-summary-box" id="odeme-ozet"></div>
+
+                <div class="form-section-title">1. Teslimat Bilgileri</div>
+                <div class="form-row">
+                    <label>
+                        Alıcı Ad Soyad *
+                        <input type="text" id="musteri-ad" placeholder="Örn: Ayşe Yılmaz" required>
+                    </label>
+                    <label>
+                        Telefon *
+                        <input type="tel" id="musteri-telefon" placeholder="05XX XXX XX XX" required>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <label>
+                        E-posta (Fatura &amp; Takip İçin) *
+                        <input type="email" id="musteri-email" placeholder="ornek@eposta.com" required>
+                    </label>
+                    <label>
+                        Şehir *
+                        <input type="text" id="musteri-sehir" value="İstanbul" required>
+                    </label>
+                </div>
+
+                <label>
+                    Açık Teslimat Adresi *
+                    <textarea id="musteri-adres" rows="2" placeholder="Mahalle, sokak, bina no, daire no..." required></textarea>
+                </label>
+
+                <div class="form-row">
+                    <label>
+                        Teslimat Tarihi *
+                        <input type="date" id="teslimat-tarih" required>
+                    </label>
+                    <label>
+                        Teslimat Saat Aralığı *
+                        <select id="teslimat-saat" required>
+                            <option value="09:00 - 12:00">09:00 - 12:00 (Sabah)</option>
+                            <option value="12:00 - 15:00" selected>12:00 - 15:00 (Öğle)</option>
+                            <option value="15:00 - 18:00">15:00 - 18:00 (Öğleden Sonra)</option>
+                            <option value="18:00 - 21:00">18:00 - 21:00 (Akşam)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label>
+                    Çiçek Kartı Notunuz (İsteğe Bağlı)
+                    <input type="text" id="cicek-notu" placeholder="Örn: Doğum günün kutlu olsun, seni çok seviyorum!">
+                </label>
+
+                <div class="form-section-title">2. Online Ödeme Altyapısı Seçin</div>
+                <div class="provider-grid">
+                    <label class="provider-option active" id="opt-iyzico">
+                        <input type="radio" name="odeme-saglayici" value="iyzico" checked>
+                        <div class="provider-content">
+                            <strong>iyzico ile Öde</strong>
+                            <small>Türkiye kartları • 6 aya kadar taksit • 3D Secure</small>
+                        </div>
+                    </label>
+
+                    <label class="provider-option" id="opt-stripe">
+                        <input type="radio" name="odeme-saglayici" value="stripe">
+                        <div class="provider-content">
+                            <strong>Stripe ile Öde</strong>
+                            <small>Visa / Mastercard / Apple Pay • Uluslararası kartlar</small>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Canlı anahtar yoksa gösterilen bilgilendirme & Demo Test seçeneği -->
+                <div id="odeme-bilgi-kutusu" class="payment-info-box hidden"></div>
+
+                <button type="submit" class="checkout-btn" id="odeme-gonder-btn">
+                    Güvenli Ödeme Sayfasına Git
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sipariş Başarılı Modalı -->
+    <div id="basari-modal" class="modal-backdrop hidden" onclick="basariModalKapat()">
+        <div class="modal-card success-modal" onclick="event.stopPropagation()">
+            <div class="success-icon">✓</div>
+            <h3>Siparişiniz Alındı!</h3>
+            <p id="basari-mesaji"></p>
+            <div class="order-number-pill" id="basari-siparis-no"></div>
+            <button class="checkout-btn" onclick="basariModalKapat()">Alışverişe Devam Et</button>
+        </div>
+    </div>
+
+    <!-- Bildirim (Toast) -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="products.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
