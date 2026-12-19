@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
         const adParcalari = String((customer && customer.adSoyad) || 'Flower Hours Musteri').trim().split(/\s+/);
         const ad = adParcalari[0] || 'Musteri';
         const soyad = adParcalari.slice(1).join(' ') || 'Musteri';
-        const sehir = (customer && customer.sehir) || 'Istanbul';
+        const sehir = (customer && customer.sehir) || 'Aydın';
         const adres = (customer && customer.adres) || 'Teslimat Adresi';
         const telefon = (customer && customer.telefon) || '+905000000000';
         const email = (customer && customer.email) || 'musteri@flowerhours.com';
