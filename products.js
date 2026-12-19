@@ -1,18 +1,15 @@
 /*
- * Flower Hours - Ürün, Boyut ve Teslimat Ücreti Listesi
+ * Flower Hours - Ürün ve Teslimat Ücreti Listesi
  * ------------------------------------------------
- * Teslimat ücretleri çiçek büyüklüğüne göre belirlenir:
- * - kucuk: 150 TL (Mini saksı ve sukulentler)
- * - orta:  250 TL (Orta boy saksı çiçekleri)
- * - buyuk: 400 TL (Büyük boy salon ve bahçe bitkileri)
- * Sepette birden fazla çiçek varsa en büyük çiçeğin teslimat ücreti tek sefer alınır.
+ * Tüm çiçeklerde sabit teslimat ücreti: 1.000 TL
  */
 
 window.FLOWER_HOURS_CONFIG = {
+    sabitTeslimatUcreti: 1000,
     teslimatUcretleri: {
-        kucuk: { etiket: 'Küçük Boy', ucret: 150 },
-        orta:  { etiket: 'Orta Boy',  ucret: 250 },
-        buyuk: { etiket: 'Büyük Boy', ucret: 400 }
+        kucuk: { etiket: 'Küçük Boy', ucret: 1000 },
+        orta:  { etiket: 'Orta Boy',  ucret: 1000 },
+        buyuk: { etiket: 'Büyük Boy', ucret: 1000 }
     },
     paraBirimi: 'TRY',
     magazaAdi: 'Flower Hours'

@@ -45,12 +45,13 @@
     }
 
     function boyutBilgisiBul(boyutKey) {
+        const sabit = CONFIG.sabitTeslimatUcreti || 1000;
         const tablo = CONFIG.teslimatUcretleri || {
-            kucuk: { etiket: 'Küçük Boy', ucret: 150 },
-            orta:  { etiket: 'Orta Boy',  ucret: 250 },
-            buyuk: { etiket: 'Büyük Boy', ucret: 400 }
+            kucuk: { etiket: 'Küçük Boy', ucret: sabit },
+            orta:  { etiket: 'Orta Boy',  ucret: sabit },
+            buyuk: { etiket: 'Büyük Boy', ucret: sabit }
         };
-        return tablo[boyutKey] || tablo.orta;
+        return tablo[boyutKey] || { etiket: 'Standart', ucret: sabit };
     }
 
     function tlFormat(sayi) {
@@ -202,7 +203,7 @@
                     <div class="product-info">
                         <div class="product-meta-row">
                             <span class="product-cat-label">${htmlKacir(kategoriAdiBul(u.kategori))}</span>
-                            <span class="size-pill size-${u.boyut || 'orta'}">${boyut.etiket} • +${boyut.ucret} TL teslimat</span>
+                            <span class="size-pill size-${u.boyut || 'orta'}">Teslimat: +${tlFormat(boyut.ucret)}</span>
                         </div>
                         <h3 onclick="urunModalAc('${u.id}')">${htmlKacir(u.ad)}</h3>
                         <p class="product-desc">${htmlKacir(u.aciklama)}</p>
@@ -248,7 +249,7 @@
         document.getElementById('qv-desc').textContent = urun.aciklama;
         const qvDelivery = document.getElementById('qv-delivery');
         if (qvDelivery) {
-            qvDelivery.textContent = `🚚 ${boyut.etiket} özel çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
+            qvDelivery.textContent = `🚚 Özel çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
         }
 
         const btn = document.getElementById('qv-add-btn');
@@ -394,15 +395,11 @@
         document.getElementById('sepet-sayisi').textContent = ozet.toplamAdet;
         document.getElementById('sepet-ara-toplam').textContent = tlFormat(ozet.araToplam);
         document.getElementById('sepet-kargo').textContent =
-            ozet.kargo === 0 ? 'Boyuta göre (150–400 TL)' : `${tlFormat(ozet.kargo)} (${ozet.kargoEtiket})`;
+            ozet.kargo === 0 ? '1.000 TL' : tlFormat(ozet.kargo);
         document.getElementById('sepet-toplam').textContent = tlFormat(ozet.genelToplam);
 
         const kargoMetni = document.getElementById('kargo-durum-metni');
-        if (sepet.length === 0) {
-            kargoMetni.textContent = '🚚 Boyuta göre teslimat: Küçük 150 TL • Orta 250 TL • Büyük 400 TL';
-        } else {
-            kargoMetni.textContent = `🚚 Sepet teslimat sınıfı: ${ozet.kargoEtiket} (${tlFormat(ozet.kargo)}) — tek kurye ücreti`;
-        }
+        kargoMetni.textContent = '🚚 Tüm çiçek siparişlerinde özel teslimat ücreti: 1.000 TL';
 
         const listeEl = document.getElementById('sepet-listesi');
         const odemeBtn = document.getElementById('odemeye-gec-btn');
@@ -457,7 +454,7 @@
         document.getElementById('odeme-ozet').innerHTML = `
             <strong>Sipariş Özeti (${ozet.toplamAdet} ürün)</strong>
             <div style="margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat (${ozet.kargoEtiket}): ${tlFormat(ozet.kargo)}</span>
+                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat: ${tlFormat(ozet.kargo)}</span>
                 <strong style="color:var(--magenta);">${tlFormat(ozet.genelToplam)}</strong>
             </div>
         `;
@@ -635,7 +632,7 @@
             icerik: `
                 <p><strong>Satıcı:</strong> Flower Hours — İletişim: 0506 111 47 21 • E-posta: cicekevi86@gmail.com</p>
                 <p><strong>Konu:</strong> İşbu sözleşme, alıcının Flower Hours internet sitesinden elektronik ortamda siparişini verdiği canlı saksı çiçekleri ve bitkilerin satışı ve teslimine ilişkin tarafların hak ve yükümlülüklerini düzenler.</p>
-                <p><strong>Teslimat:</strong> Siparişler, alıcının seçtiği tarih ve saat aralığında özel çiçek kuryesi ile teslim edilir. Teslimat ücreti çiçeğin boyutuna göre (Küçük Boy: 150 TL, Orta Boy: 250 TL, Büyük Boy: 400 TL) belirlenir; sepette birden fazla ürün bulunması halinde en büyük ürünün teslimat ücreti tek sefer tahsil edilir.</p>
+                <p><strong>Teslimat:</strong> Siparişler, alıcının seçtiği tarih ve saat aralığında özel çiçek kuryesi ile teslim edilir. Tüm siparişlerde teslimat ücreti 1.000 TL'dir.</p>
                 <p><strong>Ödeme:</strong> Ödemeler 256-bit SSL ve 3D Secure korumalı iyzico / Stripe altyapısı üzerinden güvenli şekilde gerçekleştirilir.</p>
             `
         },

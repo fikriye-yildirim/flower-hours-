@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
         if (ozet.kargo > 0) {
             basketItems.push({
                 id: 'kargo-teslimat',
-                name: `Özel Çiçek Teslimatı (${ozet.kargoEtiket || 'Standart'})`,
+                name: 'Özel Çiçek Teslimatı',
                 category1: 'Teslimat',
                 itemType: 'PHYSICAL',
                 price: ozet.kargo.toFixed(2)
