@@ -1,17 +1,16 @@
 /*
  * Flower Hours - Ürün ve Teslimat Ücreti Listesi
  * ------------------------------------------------
- * Fiyatlar güncel Türkiye çiçek piyasasına (ÇiçekSepeti / Trendyol ortalamaları)
- * ve mağaza özel fiyatlarınıza göre güncellendi.
- * Tüm çiçeklerde sabit teslimat ücreti: 1.000 TL
+ * Fiyatlar güncel Türkiye çiçek piyasasına göre düzenlenmiştir.
+ * Boyuta göre özel araçlı teslimat ücreti (birden fazla üründe en büyük boy tek sefer alınır):
+ * - Küçük Boy: 150 TL • Orta Boy: 250 TL • Büyük Boy: 400 TL
  */
 
 window.FLOWER_HOURS_CONFIG = {
-    sabitTeslimatUcreti: 1000,
     teslimatUcretleri: {
-        kucuk: { etiket: 'Küçük Boy', ucret: 1000 },
-        orta:  { etiket: 'Orta Boy',  ucret: 1000 },
-        buyuk: { etiket: 'Büyük Boy', ucret: 1000 }
+        kucuk: { etiket: 'Küçük Boy', ucret: 150 },
+        orta:  { etiket: 'Orta Boy',  ucret: 250 },
+        buyuk: { etiket: 'Büyük Boy', ucret: 400 }
     },
     paraBirimi: 'TRY',
     magazaAdi: 'Flower Hours'

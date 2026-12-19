@@ -1,13 +1,12 @@
-// Flower Hours — Ana Mağaza & Online Ödeme Mantığı
+// Flower Hours — Canlı Mağaza & Online Ödeme Mantığı
 (function () {
     const CONFIG = window.FLOWER_HOURS_CONFIG;
     const CATEGORIES = window.FLOWER_HOURS_CATEGORIES;
-    const BASE_PRODUCTS = window.FLOWER_HOURS_PRODUCTS;
+    const PRODUCTS = window.FLOWER_HOURS_PRODUCTS;
 
     const KEYS = {
         CART: 'fh_cart_v2',
-        FAVS: 'fh_favs_v2',
-        CUSTOM_PRODUCTS: 'fh_custom_products_v2'
+        FAVS: 'fh_favs_v2'
     };
 
     let aktifFiltre = 'tumu';
@@ -15,8 +14,6 @@
     let siralama = 'onerilen';
     let sepet = guvenliOku(KEYS.CART, []);
     let favoriler = guvenliOku(KEYS.FAVS, []);
-    let ozelUrunler = guvenliOku(KEYS.CUSTOM_PRODUCTS, []);
-    let sonSiparisVerisi = null;
 
     function guvenliOku(anahtar, varsayilan) {
         try {
@@ -35,23 +32,18 @@
         }
     }
 
-    function tumUrunler() {
-        return [...ozelUrunler, ...BASE_PRODUCTS];
-    }
-
     function kategoriAdiBul(katId) {
         const kat = CATEGORIES.find((k) => k.id === katId);
         return kat ? kat.ad : katId;
     }
 
     function boyutBilgisiBul(boyutKey) {
-        const sabit = CONFIG.sabitTeslimatUcreti || 1000;
         const tablo = CONFIG.teslimatUcretleri || {
-            kucuk: { etiket: 'Küçük Boy', ucret: sabit },
-            orta:  { etiket: 'Orta Boy',  ucret: sabit },
-            buyuk: { etiket: 'Büyük Boy', ucret: sabit }
+            kucuk: { etiket: 'Küçük Boy', ucret: 150 },
+            orta:  { etiket: 'Orta Boy',  ucret: 250 },
+            buyuk: { etiket: 'Büyük Boy', ucret: 400 }
         };
-        return tablo[boyutKey] || { etiket: 'Standart', ucret: sabit };
+        return tablo[boyutKey] || tablo.orta;
     }
 
     function tlFormat(sayi) {
@@ -74,6 +66,25 @@
         toast._timer = setTimeout(() => toast.classList.remove('show'), 3200);
     }
 
+    // Eski/kaldırılmış ürünleri sepetten temizle ve fiyatları katalogla eşitle
+    function sepetiSenkronizeEt() {
+        sepet = sepet
+            .map((item) => {
+                const guncel = PRODUCTS.find((p) => p.id === item.id);
+                if (!guncel) return null;
+                return {
+                    id: guncel.id,
+                    ad: guncel.ad,
+                    fiyat: guncel.fiyat,
+                    boyut: guncel.boyut || 'orta',
+                    resim: guncel.resim,
+                    adet: Math.max(1, parseInt(item.adet, 10) || 1)
+                };
+            })
+            .filter(Boolean);
+        guvenliYaz(KEYS.CART, sepet);
+    }
+
     // Üst menü kaydırma efekti
     window.addEventListener('scroll', () => {
         const header = document.getElementById('site-header');
@@ -92,12 +103,9 @@
     // 4 Ana Kategoriyi Çiz
     function kategorileriCiz() {
         const grid = document.getElementById('category-grid');
-        const urunler = tumUrunler();
-
         grid.innerHTML = CATEGORIES.map((kat) => {
-            const katUrunleri = urunler.filter((u) => u.kategori === kat.id);
+            const katUrunleri = PRODUCTS.filter((u) => u.kategori === kat.id);
             const kapak = katUrunleri[0] ? katUrunleri[0].resim : kat.kapakResim;
-
             return `
                 <article class="category-card ${kat.tema}" onclick="kategoriFiltrele('${kat.id}')">
                     <div class="category-img-wrap">
@@ -154,7 +162,7 @@
     // Ürün Kataloğunu Çiz
     function katalogCiz() {
         const grid = document.getElementById('catalog-grid');
-        let liste = tumUrunler();
+        let liste = [...PRODUCTS];
 
         if (aktifFiltre === 'favoriler') {
             liste = liste.filter((u) => favoriler.includes(u.id));
@@ -198,12 +206,11 @@
                         <button type="button" class="fav-btn ${favMi ? 'active' : ''}" onclick="event.stopPropagation(); favoriDegistir('${u.id}')" aria-label="Favorilere ekle">
                             ${favMi ? '♥' : '♡'}
                         </button>
-                        ${u.ozel ? `<button type="button" class="delete-custom-btn" onclick="event.stopPropagation(); ozelUrunSil('${u.id}')">Sil</button>` : ''}
                     </div>
                     <div class="product-info">
                         <div class="product-meta-row">
                             <span class="product-cat-label">${htmlKacir(kategoriAdiBul(u.kategori))}</span>
-                            <span class="size-pill size-${u.boyut || 'orta'}">Teslimat: +${tlFormat(boyut.ucret)}</span>
+                            <span class="size-pill size-${u.boyut || 'orta'}">${boyut.etiket} • +${boyut.ucret} TL teslimat</span>
                         </div>
                         <h3 onclick="urunModalAc('${u.id}')">${htmlKacir(u.ad)}</h3>
                         <p class="product-desc">${htmlKacir(u.aciklama)}</p>
@@ -236,7 +243,7 @@
 
     // Quick View Modal
     window.urunModalAc = function (urunId) {
-        const urun = tumUrunler().find((u) => u.id === urunId);
+        const urun = PRODUCTS.find((u) => u.id === urunId);
         if (!urun) return;
 
         const boyut = boyutBilgisiBul(urun.boyut);
@@ -249,7 +256,7 @@
         document.getElementById('qv-desc').textContent = urun.aciklama;
         const qvDelivery = document.getElementById('qv-delivery');
         if (qvDelivery) {
-            qvDelivery.textContent = `🚚 Özel çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
+            qvDelivery.textContent = `🚚 ${boyut.etiket} özel çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
         }
 
         const btn = document.getElementById('qv-add-btn');
@@ -265,76 +272,15 @@
         document.getElementById('urun-modal').classList.add('hidden');
     };
 
-    // Kendi Fotoğrafını Ekleme (Önizleme)
-    window.ozelUrunModalAc = function () {
-        document.getElementById('ozel-urun-modal').classList.remove('hidden');
-    };
-
-    window.ozelUrunModalKapat = function () {
-        document.getElementById('ozel-urun-modal').classList.add('hidden');
-    };
-
-    window.ozelUrunSil = function (urunId) {
-        ozelUrunler = ozelUrunler.filter((u) => u.id !== urunId);
-        guvenliYaz(KEYS.CUSTOM_PRODUCTS, ozelUrunler);
-        kategorileriCiz();
-        katalogCiz();
-        toastGoster('Özel fotoğraf kaldırıldı.');
-    };
-
-    document.getElementById('ozel-dosya').addEventListener('change', (e) => {
-        const dosya = e.target.files[0];
-        document.getElementById('ozel-dosya-adi').textContent = dosya ? dosya.name : 'JPG, PNG veya WEBP';
-    });
-
-    document.getElementById('ozel-urun-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const dosya = document.getElementById('ozel-dosya').files[0];
-        if (!dosya) return;
-
-        const okuyucu = new FileReader();
-        okuyucu.onload = (ev) => {
-            const kategori = document.getElementById('ozel-kategori').value;
-            const ad = document.getElementById('ozel-ad').value.trim();
-            const fiyat = Number(document.getElementById('ozel-fiyat').value) || 650;
-            const aciklama = document.getElementById('ozel-aciklama').value.trim() ||
-                'Flower Hours özel taze çiçek aranjmanı.';
-
-            ozelUrunler.unshift({
-                id: 'ozel-' + Date.now(),
-                kategori,
-                ad,
-                fiyat,
-                eskiFiyat: null,
-                rozet: 'Yeni Eklendi',
-                resim: ev.target.result,
-                aciklama,
-                ozel: true
-            });
-
-            guvenliYaz(KEYS.CUSTOM_PRODUCTS, ozelUrunler);
-            aktifFiltre = kategori;
-            kategorileriCiz();
-            filtreleriCiz();
-            katalogCiz();
-            ozelUrunModalKapat();
-            e.target.reset();
-            document.getElementById('ozel-dosya-adi').textContent = 'JPG, PNG veya WEBP';
-            toastGoster(ad + ' kategoriye eklendi! 🌸');
-        };
-        okuyucu.readAsDataURL(dosya);
-    });
-
     // Sepet İşlemleri (Boyuta Göre Teslimat Ücreti)
     function sepetOzetHesapla() {
-        const tum = tumUrunler();
         let araToplam = 0;
         let toplamAdet = 0;
         let enYuksekKargo = 0;
         let kargoEtiket = '';
 
         sepet.forEach((item) => {
-            const katalogUrunu = tum.find((u) => u.id === item.id);
+            const katalogUrunu = PRODUCTS.find((u) => u.id === item.id);
             const boyutKey = item.boyut || (katalogUrunu && katalogUrunu.boyut) || 'orta';
             const boyutBilgi = boyutBilgisiBul(boyutKey);
             araToplam += item.fiyat * item.adet;
@@ -351,7 +297,7 @@
     }
 
     window.sepeteEkle = function (urunId) {
-        const urun = tumUrunler().find((u) => u.id === urunId);
+        const urun = PRODUCTS.find((u) => u.id === urunId);
         if (!urun) return;
 
         const mevcut = sepet.find((s) => s.id === urun.id);
@@ -364,7 +310,6 @@
                 fiyat: urun.fiyat,
                 boyut: urun.boyut || 'orta',
                 resim: urun.resim,
-                ozel: Boolean(urun.ozel),
                 adet: 1
             });
         }
@@ -394,12 +339,24 @@
         const ozet = sepetOzetHesapla();
         document.getElementById('sepet-sayisi').textContent = ozet.toplamAdet;
         document.getElementById('sepet-ara-toplam').textContent = tlFormat(ozet.araToplam);
-        document.getElementById('sepet-kargo').textContent =
-            ozet.kargo === 0 ? '1.000 TL' : tlFormat(ozet.kargo);
+
+        const kargoSatiri = document.getElementById('sepet-kargo-satiri');
+        if (sepet.length === 0) {
+            kargoSatiri.classList.add('hidden');
+            document.getElementById('sepet-kargo').textContent = '0 TL';
+        } else {
+            kargoSatiri.classList.remove('hidden');
+            document.getElementById('sepet-kargo').textContent = `${tlFormat(ozet.kargo)} (${ozet.kargoEtiket})`;
+        }
+
         document.getElementById('sepet-toplam').textContent = tlFormat(ozet.genelToplam);
 
         const kargoMetni = document.getElementById('kargo-durum-metni');
-        kargoMetni.textContent = '🚚 Tüm çiçek siparişlerinde özel teslimat ücreti: 1.000 TL';
+        if (sepet.length === 0) {
+            kargoMetni.textContent = '🚚 Boyuta göre teslimat: Küçük 150 TL • Orta 250 TL • Büyük 400 TL';
+        } else {
+            kargoMetni.textContent = `🚚 Sepet teslimat sınıfı: ${ozet.kargoEtiket} (${tlFormat(ozet.kargo)}) — tek kurye ücreti`;
+        }
 
         const listeEl = document.getElementById('sepet-listesi');
         const odemeBtn = document.getElementById('odemeye-gec-btn');
@@ -454,7 +411,7 @@
         document.getElementById('odeme-ozet').innerHTML = `
             <strong>Sipariş Özeti (${ozet.toplamAdet} ürün)</strong>
             <div style="margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat: ${tlFormat(ozet.kargo)}</span>
+                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat (${ozet.kargoEtiket}): ${tlFormat(ozet.kargo)}</span>
                 <strong style="color:var(--magenta);">${tlFormat(ozet.genelToplam)}</strong>
             </div>
         `;
@@ -478,19 +435,37 @@
         });
     });
 
-    function demoBilgiGoster(sebep, saglayici) {
+    function whatsappSiparisLinki(customer, ozet) {
+        const urunSatirlari = sepet.map((s) => `• ${s.ad} (${s.adet} adet) - ${tlFormat(s.fiyat * s.adet)}`).join('\n');
+        const mesaj = [
+            'Merhaba Flower Hours, yeni çiçek siparişi oluşturmak istiyorum:',
+            '',
+            urunSatirlari,
+            `Teslimat (${ozet.kargoEtiket}): ${tlFormat(ozet.kargo)}`,
+            `Toplam: ${tlFormat(ozet.genelToplam)}`,
+            '',
+            `Alıcı: ${customer.adSoyad}`,
+            `Telefon: ${customer.telefon}`,
+            `Adres: ${customer.adres}, ${customer.sehir}`,
+            `Teslimat: ${customer.teslimatTarihi} (${customer.teslimatSaati})`,
+            customer.not ? `Çiçek Notu: ${customer.not}` : ''
+        ].filter(Boolean).join('\n');
+
+        return 'https://wa.me/905061114721?text=' + encodeURIComponent(mesaj);
+    }
+
+    function odemeBeklemeBilgisiGoster(customer, saglayici) {
         const bilgiKutusu = document.getElementById('odeme-bilgi-kutusu');
         const saglayiciAd = saglayici === 'stripe' ? 'Stripe' : 'iyzico';
-        const envOrnek = saglayici === 'stripe'
-            ? '<code>STRIPE_SECRET_KEY</code>'
-            : '<code>IYZICO_API_KEY</code> ve <code>IYZICO_SECRET_KEY</code>';
+        const ozet = sepetOzetHesapla();
+        const waUrl = whatsappSiparisLinki(customer, ozet);
 
         bilgiKutusu.innerHTML = `
-            <strong>Canlı ${saglayiciAd} Anahtarı Henüz Bağlı Değil</strong><br>
-            ${sebep}<br>
-            Siteyi Vercel'de yayınlayıp ${envOrnek} bilgisini eklediğiniz anda gerçek kart ödemesi otomatik açılır. Şimdilik sipariş akışını test etmek için aşağıdaki butonu kullanabilirsiniz:
-            <div>
-                <button type="button" class="demo-btn" onclick="demoSiparisOlustur()">✓ Test Siparişi Oluştur (Demo)</button>
+            <strong>Online ${saglayiciAd} Sanal POS Aktivasyonu Bekleniyor</strong><br>
+            Kartla online ödeme altyapımız şu an ${saglayiciAd} onay sürecindedir; bu nedenle şu an kartınızdan herhangi bir çekim yapılmaz. Siparişinizi hemen oluşturmak için aşağıdaki butonla sepetinizi doğrudan WhatsApp hattımıza iletebilirsiniz:
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px;">
+                <a href="${waUrl}" target="_blank" rel="noopener" class="demo-btn" style="text-decoration:none; display:inline-block;">💬 WhatsApp ile Siparişi Gönder</a>
+                <a href="tel:+905061114721" class="demo-btn" style="text-decoration:none; display:inline-block; background:var(--grad-primary);">📞 0506 111 47 21</a>
             </div>
         `;
         bilgiKutusu.classList.remove('hidden');
@@ -512,11 +487,8 @@
             not: document.getElementById('cicek-notu').value.trim()
         };
 
-        sonSiparisVerisi = { customer, saglayici, ozet: sepetOzetHesapla() };
-
-        // Doğrudan bilgisayardan file:// olarak açıldıysa API sunucusu yoktur
         if (window.location.protocol === 'file:') {
-            demoBilgiGoster('Site şu an bilgisayarınızdan dosya olarak (file://) açılmış.', saglayici);
+            odemeBeklemeBilgisiGoster(customer, saglayici);
             return;
         }
 
@@ -532,10 +504,7 @@
                 body: JSON.stringify({
                     items: sepet.map((s) => ({
                         id: s.id,
-                        ad: s.ad,
-                        fiyat: s.fiyat,
-                        adet: s.adet,
-                        ozel: s.ozel
+                        adet: s.adet
                     })),
                     customer
                 })
@@ -549,33 +518,17 @@
             }
 
             if (data.configured === false) {
-                demoBilgiGoster(data.error || 'Ödeme anahtarları henüz tanımlanmamış.', saglayici);
+                odemeBeklemeBilgisiGoster(customer, saglayici);
             } else {
-                toastGoster(data.error || 'Ödeme başlatılamadı.', true);
+                toastGoster(data.error || 'Ödeme başlatılamadı. Lütfen bilgilerinizi kontrol edin.', true);
             }
         } catch (err) {
-            demoBilgiGoster('Ödeme sunucusuna erişilemedi (henüz Vercel üzerinde yayınlanmamış olabilir).', saglayici);
+            odemeBeklemeBilgisiGoster(customer, saglayici);
         } finally {
             gonderBtn.disabled = false;
             gonderBtn.textContent = eskiYazi;
         }
     });
-
-    window.demoSiparisOlustur = function () {
-        const siparisNo = 'FH-' + Math.floor(100000 + Math.random() * 900000);
-        const ad = (sonSiparisVerisi && sonSiparisVerisi.customer.adSoyad) || 'Değerli Müşterimiz';
-        const toplam = sonSiparisVerisi ? tlFormat(sonSiparisVerisi.ozet.genelToplam) : '';
-
-        sepet = [];
-        guvenliYaz(KEYS.CART, sepet);
-        sepetiCiz();
-        odemeModalKapat();
-
-        document.getElementById('basari-mesaji').textContent =
-            `Teşekkürler ${ad}! ${toplam} tutarındaki test siparişiniz oluşturuldu. Çiçekleriniz özenle hazırlanıyor.`;
-        document.getElementById('basari-siparis-no').textContent = 'Sipariş No: #' + siparisNo;
-        document.getElementById('basari-modal').classList.remove('hidden');
-    };
 
     window.basariModalKapat = function () {
         document.getElementById('basari-modal').classList.add('hidden');
@@ -585,7 +538,7 @@
         document.getElementById('payment-banner').classList.add('hidden');
     };
 
-    // Ödeme dönüşü URL kontrolü (?odeme=basarili / ?odeme=iptal)
+    // Doğrulanmış ödeme dönüşü URL kontrolü (?odeme=basarili / ?odeme=iptal)
     function odemeDonusKontrol() {
         const params = new URLSearchParams(window.location.search);
         const durum = params.get('odeme');
@@ -625,61 +578,18 @@
         katalogCiz();
     });
 
-    // Yasal Sözleşme Modalları (iyzico Onayı İçin)
-    const YASAL_METINLER = {
-        mesafeli: {
-            baslik: 'Mesafeli Satış Sözleşmesi',
-            icerik: `
-                <p><strong>Satıcı:</strong> Flower Hours — İletişim: 0506 111 47 21 • E-posta: cicekevi86@gmail.com</p>
-                <p><strong>Konu:</strong> İşbu sözleşme, alıcının Flower Hours internet sitesinden elektronik ortamda siparişini verdiği canlı saksı çiçekleri ve bitkilerin satışı ve teslimine ilişkin tarafların hak ve yükümlülüklerini düzenler.</p>
-                <p><strong>Teslimat:</strong> Siparişler, alıcının seçtiği tarih ve saat aralığında özel çiçek kuryesi ile teslim edilir. Tüm siparişlerde teslimat ücreti 1.000 TL'dir.</p>
-                <p><strong>Ödeme:</strong> Ödemeler 256-bit SSL ve 3D Secure korumalı iyzico / Stripe altyapısı üzerinden güvenli şekilde gerçekleştirilir.</p>
-            `
-        },
-        iade: {
-            baslik: 'Teslimat, İptal ve İade Koşulları',
-            icerik: `
-                <p><strong>İptal Koşulları:</strong> Siparişiniz teslimat aracına verilmeden önce <strong>0506 111 47 21</strong> numarasından veya <strong>cicekevi86@gmail.com</strong> adresinden bizimle iletişime geçerek ücretsiz iptal veya teslimat saati değişikliği yapabilirsiniz.</p>
-                <p><strong>Canlı Çiçek İade Koşulları:</strong> 6502 sayılı Tüketicinin Korunması Hakkında Kanun gereği çabuk bozulabilen canlı çiçek ve bitkilerde cayma hakkı teslimat sonrası sınırlıdır. Ancak ürün teslimat sırasında hasarlı, kırık veya siparişten farklı ulaştıysa, teslimat anında fotoğraf paylaşarak <strong>ücretsiz değişim veya tam ücret iadesi</strong> talep edebilirsiniz.</p>
-                <p><strong>İade Süresi:</strong> Onaylanan iadeler ödeme yapılan karta 3–7 iş günü içinde yansıtılır.</p>
-            `
-        },
-        kvkk: {
-            baslik: 'KVKK Aydınlatma ve Gizlilik Politikası',
-            icerik: `
-                <p><strong>Veri Sorumlusu:</strong> Flower Hours (cicekevi86@gmail.com • 0506 111 47 21)</p>
-                <p><strong>İşlenen Veriler:</strong> Sipariş ve teslimat süreçlerinin yürütülmesi amacıyla ad-soyad, telefon, e-posta, teslimat adresi ve isteğe bağlı çiçek notu bilgileriniz 6698 sayılı KVKK kapsamında işlenmektedir.</p>
-                <p><strong>Ödeme Güvenliği:</strong> Kredi ve banka kartı bilgileriniz Flower Hours sunucularında kesinlikle kaydedilmez; doğrudan PCI-DSS Level 1 sertifikalı iyzico / Stripe ödeme sayfaları üzerinden işlenir.</p>
-                <p><strong>Haklarınız:</strong> KVKK m.11 kapsamındaki taleplerinizi cicekevi86@gmail.com adresine iletebilirsiniz.</p>
-            `
-        }
-    };
-
-    window.yasalModalAc = function (tip) {
-        const veri = YASAL_METINLER[tip];
-        if (!veri) return;
-        document.getElementById('yasal-baslik').textContent = veri.baslik;
-        document.getElementById('yasal-icerik').innerHTML = veri.icerik;
-        document.getElementById('yasal-modal').classList.remove('hidden');
-    };
-
-    window.yasalModalKapat = function () {
-        document.getElementById('yasal-modal').classList.add('hidden');
-    };
-
     // ESC ile açık modalları kapat
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             sepetKapat();
             urunModalKapat();
-            ozelUrunModalKapat();
             odemeModalKapat();
             basariModalKapat();
-            yasalModalKapat();
         }
     });
 
     // Başlat
+    sepetiSenkronizeEt();
     document.getElementById('favori-sayisi').textContent = favoriler.length;
     kategorileriCiz();
     filtreleriCiz();
