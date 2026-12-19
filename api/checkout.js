@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
 
         if (ozet.kargo > 0) {
             params.append(`line_items[${lineIndex}][price_data][currency]`, 'try');
-            params.append(`line_items[${lineIndex}][price_data][product_data][name]`, 'Aynı Gün Özel Çiçek Teslimatı');
+            params.append(`line_items[${lineIndex}][price_data][product_data][name]`, `Özel Çiçek Teslimatı (${ozet.kargoEtiket || 'Standart'})`);
             params.append(`line_items[${lineIndex}][price_data][unit_amount]`, String(ozet.kargo * 100));
             params.append(`line_items[${lineIndex}][quantity]`, '1');
         }

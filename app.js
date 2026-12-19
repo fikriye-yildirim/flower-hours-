@@ -44,6 +44,15 @@
         return kat ? kat.ad : katId;
     }
 
+    function boyutBilgisiBul(boyutKey) {
+        const tablo = CONFIG.teslimatUcretleri || {
+            kucuk: { etiket: 'Küçük Boy', ucret: 150 },
+            orta:  { etiket: 'Orta Boy',  ucret: 250 },
+            buyuk: { etiket: 'Büyük Boy', ucret: 400 }
+        };
+        return tablo[boyutKey] || tablo.orta;
+    }
+
     function tlFormat(sayi) {
         return Number(sayi).toLocaleString('tr-TR') + ' TL';
     }
@@ -179,6 +188,7 @@
 
         grid.innerHTML = liste.map((u) => {
             const favMi = favoriler.includes(u.id);
+            const boyut = boyutBilgisiBul(u.boyut);
             return `
                 <article class="product-card">
                     <div class="product-img-box" onclick="urunModalAc('${u.id}')">
@@ -190,7 +200,10 @@
                         ${u.ozel ? `<button type="button" class="delete-custom-btn" onclick="event.stopPropagation(); ozelUrunSil('${u.id}')">Sil</button>` : ''}
                     </div>
                     <div class="product-info">
-                        <span class="product-cat-label">${htmlKacir(kategoriAdiBul(u.kategori))}</span>
+                        <div class="product-meta-row">
+                            <span class="product-cat-label">${htmlKacir(kategoriAdiBul(u.kategori))}</span>
+                            <span class="size-pill size-${u.boyut || 'orta'}">${boyut.etiket} • +${boyut.ucret} TL teslimat</span>
+                        </div>
                         <h3 onclick="urunModalAc('${u.id}')">${htmlKacir(u.ad)}</h3>
                         <p class="product-desc">${htmlKacir(u.aciklama)}</p>
                         <div class="price-row">
@@ -225,13 +238,18 @@
         const urun = tumUrunler().find((u) => u.id === urunId);
         if (!urun) return;
 
+        const boyut = boyutBilgisiBul(urun.boyut);
         document.getElementById('qv-img').src = urun.resim;
         document.getElementById('qv-img').alt = urun.ad;
-        document.getElementById('qv-cat').textContent = kategoriAdiBul(urun.kategori);
+        document.getElementById('qv-cat').textContent = `${kategoriAdiBul(urun.kategori)} • ${boyut.etiket}`;
         document.getElementById('qv-title').textContent = urun.ad;
         document.getElementById('qv-price').textContent = tlFormat(urun.fiyat);
         document.getElementById('qv-old-price').textContent = urun.eskiFiyat ? tlFormat(urun.eskiFiyat) : '';
         document.getElementById('qv-desc').textContent = urun.aciklama;
+        const qvDelivery = document.getElementById('qv-delivery');
+        if (qvDelivery) {
+            qvDelivery.textContent = `🚚 ${boyut.etiket} özel çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
+        }
 
         const btn = document.getElementById('qv-add-btn');
         btn.onclick = () => {
@@ -306,13 +324,29 @@
         okuyucu.readAsDataURL(dosya);
     });
 
-    // Sepet İşlemleri
+    // Sepet İşlemleri (Boyuta Göre Teslimat Ücreti)
     function sepetOzetHesapla() {
-        const araToplam = sepet.reduce((toplam, item) => toplam + (item.fiyat * item.adet), 0);
-        const kargo = 0;
-        const genelToplam = araToplam;
-        const toplamAdet = sepet.reduce((toplam, item) => toplam + item.adet, 0);
-        return { araToplam, kargo, genelToplam, toplamAdet };
+        const tum = tumUrunler();
+        let araToplam = 0;
+        let toplamAdet = 0;
+        let enYuksekKargo = 0;
+        let kargoEtiket = '';
+
+        sepet.forEach((item) => {
+            const katalogUrunu = tum.find((u) => u.id === item.id);
+            const boyutKey = item.boyut || (katalogUrunu && katalogUrunu.boyut) || 'orta';
+            const boyutBilgi = boyutBilgisiBul(boyutKey);
+            araToplam += item.fiyat * item.adet;
+            toplamAdet += item.adet;
+            if (boyutBilgi.ucret > enYuksekKargo) {
+                enYuksekKargo = boyutBilgi.ucret;
+                kargoEtiket = boyutBilgi.etiket;
+            }
+        });
+
+        const kargo = sepet.length === 0 ? 0 : enYuksekKargo;
+        const genelToplam = araToplam + kargo;
+        return { araToplam, kargo, kargoEtiket, genelToplam, toplamAdet };
     }
 
     window.sepeteEkle = function (urunId) {
@@ -327,6 +361,7 @@
                 id: urun.id,
                 ad: urun.ad,
                 fiyat: urun.fiyat,
+                boyut: urun.boyut || 'orta',
                 resim: urun.resim,
                 ozel: Boolean(urun.ozel),
                 adet: 1
@@ -358,11 +393,16 @@
         const ozet = sepetOzetHesapla();
         document.getElementById('sepet-sayisi').textContent = ozet.toplamAdet;
         document.getElementById('sepet-ara-toplam').textContent = tlFormat(ozet.araToplam);
-        document.getElementById('sepet-kargo').textContent = 'Ücretsiz';
+        document.getElementById('sepet-kargo').textContent =
+            ozet.kargo === 0 ? '0 TL' : `${tlFormat(ozet.kargo)} (${ozet.kargoEtiket})`;
         document.getElementById('sepet-toplam').textContent = tlFormat(ozet.genelToplam);
 
-        document.getElementById('kargo-progress').style.width = '100%';
-        document.getElementById('kargo-durum-metni').textContent = '🎉 Tüm siparişlerde aynı gün teslimat ücretsizdir!';
+        const kargoMetni = document.getElementById('kargo-durum-metni');
+        if (sepet.length === 0) {
+            kargoMetni.textContent = '🚚 Boyuta göre teslimat: Küçük 150 TL • Orta 250 TL • Büyük 400 TL';
+        } else {
+            kargoMetni.textContent = `🚚 Sepet teslimat sınıfı: ${ozet.kargoEtiket} (${tlFormat(ozet.kargo)}) — tek kurye ücreti`;
+        }
 
         const listeEl = document.getElementById('sepet-listesi');
         const odemeBtn = document.getElementById('odemeye-gec-btn');
@@ -416,8 +456,8 @@
 
         document.getElementById('odeme-ozet').innerHTML = `
             <strong>Sipariş Özeti (${ozet.toplamAdet} ürün)</strong>
-            <div style="margin-top:6px; display:flex; justify-content:space-between;">
-                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat: ${ozet.kargo === 0 ? 'Ücretsiz' : tlFormat(ozet.kargo)}</span>
+            <div style="margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat (${ozet.kargoEtiket}): ${tlFormat(ozet.kargo)}</span>
                 <strong style="color:var(--magenta);">${tlFormat(ozet.genelToplam)}</strong>
             </div>
         `;
@@ -588,6 +628,48 @@
         katalogCiz();
     });
 
+    // Yasal Sözleşme Modalları (iyzico Onayı İçin)
+    const YASAL_METINLER = {
+        mesafeli: {
+            baslik: 'Mesafeli Satış Sözleşmesi',
+            icerik: `
+                <p><strong>Satıcı:</strong> Flower Hours — İletişim: 0506 111 47 21 • E-posta: cicekevi86@gmail.com</p>
+                <p><strong>Konu:</strong> İşbu sözleşme, alıcının Flower Hours internet sitesinden elektronik ortamda siparişini verdiği canlı saksı çiçekleri ve bitkilerin satışı ve teslimine ilişkin tarafların hak ve yükümlülüklerini düzenler.</p>
+                <p><strong>Teslimat:</strong> Siparişler, alıcının seçtiği tarih ve saat aralığında özel çiçek kuryesi ile teslim edilir. Teslimat ücreti çiçeğin boyutuna göre (Küçük Boy: 150 TL, Orta Boy: 250 TL, Büyük Boy: 400 TL) belirlenir; sepette birden fazla ürün bulunması halinde en büyük ürünün teslimat ücreti tek sefer tahsil edilir.</p>
+                <p><strong>Ödeme:</strong> Ödemeler 256-bit SSL ve 3D Secure korumalı iyzico / Stripe altyapısı üzerinden güvenli şekilde gerçekleştirilir.</p>
+            `
+        },
+        iade: {
+            baslik: 'Teslimat, İptal ve İade Koşulları',
+            icerik: `
+                <p><strong>İptal Koşulları:</strong> Siparişiniz teslimat aracına verilmeden önce <strong>0506 111 47 21</strong> numarasından veya <strong>cicekevi86@gmail.com</strong> adresinden bizimle iletişime geçerek ücretsiz iptal veya teslimat saati değişikliği yapabilirsiniz.</p>
+                <p><strong>Canlı Çiçek İade Koşulları:</strong> 6502 sayılı Tüketicinin Korunması Hakkında Kanun gereği çabuk bozulabilen canlı çiçek ve bitkilerde cayma hakkı teslimat sonrası sınırlıdır. Ancak ürün teslimat sırasında hasarlı, kırık veya siparişten farklı ulaştıysa, teslimat anında fotoğraf paylaşarak <strong>ücretsiz değişim veya tam ücret iadesi</strong> talep edebilirsiniz.</p>
+                <p><strong>İade Süresi:</strong> Onaylanan iadeler ödeme yapılan karta 3–7 iş günü içinde yansıtılır.</p>
+            `
+        },
+        kvkk: {
+            baslik: 'KVKK Aydınlatma ve Gizlilik Politikası',
+            icerik: `
+                <p><strong>Veri Sorumlusu:</strong> Flower Hours (cicekevi86@gmail.com • 0506 111 47 21)</p>
+                <p><strong>İşlenen Veriler:</strong> Sipariş ve teslimat süreçlerinin yürütülmesi amacıyla ad-soyad, telefon, e-posta, teslimat adresi ve isteğe bağlı çiçek notu bilgileriniz 6698 sayılı KVKK kapsamında işlenmektedir.</p>
+                <p><strong>Ödeme Güvenliği:</strong> Kredi ve banka kartı bilgileriniz Flower Hours sunucularında kesinlikle kaydedilmez; doğrudan PCI-DSS Level 1 sertifikalı iyzico / Stripe ödeme sayfaları üzerinden işlenir.</p>
+                <p><strong>Haklarınız:</strong> KVKK m.11 kapsamındaki taleplerinizi cicekevi86@gmail.com adresine iletebilirsiniz.</p>
+            `
+        }
+    };
+
+    window.yasalModalAc = function (tip) {
+        const veri = YASAL_METINLER[tip];
+        if (!veri) return;
+        document.getElementById('yasal-baslik').textContent = veri.baslik;
+        document.getElementById('yasal-icerik').innerHTML = veri.icerik;
+        document.getElementById('yasal-modal').classList.remove('hidden');
+    };
+
+    window.yasalModalKapat = function () {
+        document.getElementById('yasal-modal').classList.add('hidden');
+    };
+
     // ESC ile açık modalları kapat
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -596,6 +678,7 @@
             ozelUrunModalKapat();
             odemeModalKapat();
             basariModalKapat();
+            yasalModalKapat();
         }
     });
 

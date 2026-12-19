@@ -111,7 +111,7 @@
                 <span class="section-kicker">ONLİNE MAĞAZA</span>
                 <h2>Taze Çiçek Seçeneklerimiz</h2>
                 <p class="section-subtitle">
-                    Tüm siparişlerde ücretsiz aynı gün teslimat! Kendi fotoğraflarınızı denemek için "+ Fotoğraf Ekle" butonunu kullanabilirsiniz.
+                    Teslimat ücreti çiçeğin boyutuna göre belirlenir: <strong>Küçük Boy 150 TL</strong> • <strong>Orta Boy 250 TL</strong> • <strong>Büyük Boy 400 TL</strong> (birden fazla üründe tek teslimat ücreti).
                 </p>
             </div>
 
@@ -133,8 +133,6 @@
                         <option value="fiyat-artan">Fiyat: Düşükten Yükseğe</option>
                         <option value="fiyat-azalan">Fiyat: Yüksekten Düşüğe</option>
                     </select>
-
-                    <button class="btn-add-custom" onclick="ozelUrunModalAc()">+ Fotoğraf Ekle</button>
                 </div>
             </div>
 
@@ -211,11 +209,13 @@
             </div>
 
             <div class="footer-col">
-                <h4>İletişim &amp; Çalışma Saatleri</h4>
+                <h4>İletişim &amp; Yasal Bilgiler</h4>
                 <p>Her gün: 09:00 – 21:00</p>
                 <a href="mailto:cicekevi86@gmail.com">E-posta: cicekevi86@gmail.com</a>
                 <a href="tel:+905061114721">Telefon: 0506 111 47 21</a>
-                <p>İstanbul, Türkiye</p>
+                <a href="#iletisim" onclick="yasalModalAc('mesafeli'); return false;">Mesafeli Satış Sözleşmesi</a>
+                <a href="#iletisim" onclick="yasalModalAc('iade'); return false;">Teslimat, İptal ve İade Koşulları</a>
+                <a href="#iletisim" onclick="yasalModalAc('kvkk'); return false;">KVKK ve Gizlilik Politikası</a>
             </div>
         </div>
         <div class="footer-bottom">
@@ -232,10 +232,7 @@
         </div>
 
         <div class="shipping-progress-box">
-            <p id="kargo-durum-metni">🎉 Tüm siparişlerde aynı gün teslimat ücretsizdir!</p>
-            <div class="shipping-bar">
-                <div id="kargo-progress" class="shipping-bar-fill" style="width: 100%"></div>
-            </div>
+            <p id="kargo-durum-metni">🚚 Boyuta göre teslimat: Küçük 150 TL • Orta 250 TL • Büyük 400 TL</p>
         </div>
 
         <div id="sepet-listesi" class="drawer-body"></div>
@@ -276,7 +273,8 @@
                     </div>
                     <p id="qv-desc"></p>
                     <div class="qv-perks">
-                        <span>✓ Taze çiçek garantisi</span>
+                        <span id="qv-delivery">🚚 Boyuta göre özel çiçek teslimatı</span>
+                        <span>✓ Taze canlı saksı çiçeği garantisi</span>
                         <span>✓ Ücretsiz özel hediye notu</span>
                     </div>
                     <button class="checkout-btn" id="qv-add-btn">Sepete Ekle</button>
@@ -426,6 +424,17 @@
             <p id="basari-mesaji"></p>
             <div class="order-number-pill" id="basari-siparis-no"></div>
             <button class="checkout-btn" onclick="basariModalKapat()">Alışverişe Devam Et</button>
+        </div>
+    </div>
+
+    <!-- Yasal Sözleşme Modalı -->
+    <div id="yasal-modal" class="modal-backdrop hidden" onclick="yasalModalKapat()">
+        <div class="modal-card form-modal" onclick="event.stopPropagation()">
+            <div class="modal-top">
+                <h3 id="yasal-baslik">Sözleşme</h3>
+                <button class="close-btn dark" onclick="yasalModalKapat()" aria-label="Kapat">&times;</button>
+            </div>
+            <div id="yasal-icerik" class="legal-content"></div>
         </div>
     </div>
 

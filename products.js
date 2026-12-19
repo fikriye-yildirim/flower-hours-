@@ -1,13 +1,19 @@
 /*
- * Flower Hours - Ürün ve Kategori Listesi
+ * Flower Hours - Ürün, Boyut ve Teslimat Ücreti Listesi
  * ------------------------------------------------
- * Tüm çiçeklerin arka planları temizlenip "resimler/" klasörüne eklendi.
- * Fiyat, isim veya açıklama değiştirmek için ilgili ürünü aşağıdan düzenleyebilirsiniz.
+ * Teslimat ücretleri çiçek büyüklüğüne göre belirlenir:
+ * - kucuk: 150 TL (Mini saksı ve sukulentler)
+ * - orta:  250 TL (Orta boy saksı çiçekleri)
+ * - buyuk: 400 TL (Büyük boy salon ve bahçe bitkileri)
+ * Sepette birden fazla çiçek varsa en büyük çiçeğin teslimat ücreti tek sefer alınır.
  */
 
 window.FLOWER_HOURS_CONFIG = {
-    ucretsizKargoLimiti: 0, // Tüm siparişlerde ücretsiz teslimat
-    kargoUcreti: 0,         // Teslimat ücreti yok
+    teslimatUcretleri: {
+        kucuk: { etiket: 'Küçük Boy', ucret: 150 },
+        orta:  { etiket: 'Orta Boy',  ucret: 250 },
+        buyuk: { etiket: 'Büyük Boy', ucret: 400 }
+    },
     paraBirimi: 'TRY',
     magazaAdi: 'Flower Hours'
 };
@@ -56,6 +62,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'cift-dalli-turuncu-orkide',
         kategori: 'orkide',
+        boyut: 'orta',
         ad: 'Çift Dallı Turuncu Orkide',
         fiyat: 890,
         eskiFiyat: 1050,
@@ -66,6 +73,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'orkide-kraliyet-moru',
         kategori: 'orkide',
+        boyut: 'orta',
         ad: 'Kraliyet Moru Çift Dallı Orkide',
         fiyat: 920,
         eskiFiyat: 1090,
@@ -76,6 +84,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'orkide-fusya-aranjman',
         kategori: 'orkide',
+        boyut: 'orta',
         ad: 'Fuşya & Beyaz Mini Orkide Aranjmanı',
         fiyat: 1150,
         eskiFiyat: null,
@@ -88,6 +97,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'mis-zambagi',
         kategori: 'zambak',
+        boyut: 'orta',
         ad: 'Mis Zambağı (Saksıda)',
         fiyat: 650,
         eskiFiyat: 740,
@@ -98,6 +108,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'lilyum-zambak',
         kategori: 'zambak',
+        boyut: 'orta',
         ad: 'Lilyum (Zambak)',
         fiyat: 690,
         eskiFiyat: null,
@@ -110,6 +121,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'baris-cicegi-alacali',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Alacalı Barış Çiçeği',
         fiyat: 520,
         eskiFiyat: 610,
@@ -120,6 +132,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'spatifilyum-baris',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Spatifilyum (Barış Çiçeği)',
         fiyat: 480,
         eskiFiyat: null,
@@ -130,6 +143,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'philodendron-birkin',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Philodendron Birkin',
         fiyat: 560,
         eskiFiyat: 650,
@@ -140,6 +154,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'philodendron-salon',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Philodendron Salon Bitkisi',
         fiyat: 1000,
         eskiFiyat: null,
@@ -150,6 +165,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'philodendron-alacali',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Alacalı Philodendron (Ring of Fire)',
         fiyat: 1750,
         eskiFiyat: null,
@@ -160,6 +176,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'ficus-bonsai',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Ficus Ginseng Bonsai',
         fiyat: 1250,
         eskiFiyat: null,
@@ -170,6 +187,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'dua-cicegi-difenbahya',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Difenbahya / Dua Çiçeği',
         fiyat: 750,
         eskiFiyat: null,
@@ -180,6 +198,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'zeze-bitkisi',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Zeze (ZZ Bitkisi)',
         fiyat: 1200,
         eskiFiyat: null,
@@ -190,6 +209,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'siyah-zeze-raven',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Siyah Zeze (ZZ Raven)',
         fiyat: 680,
         eskiFiyat: 790,
@@ -200,6 +220,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'sari-kalanso',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Sarı Kalanşo',
         fiyat: 340,
         eskiFiyat: null,
@@ -210,6 +231,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'pembe-fittonya',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Pembe Fittonya (Sinir Otu)',
         fiyat: 320,
         eskiFiyat: null,
@@ -220,6 +242,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'rex-begonyasi',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Rex Begonyası',
         fiyat: 460,
         eskiFiyat: 540,
@@ -230,6 +253,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'pembe-tillandsia',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Pembe Tillandsia (Kılıç Çiçeği)',
         fiyat: 490,
         eskiFiyat: null,
@@ -240,6 +264,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'yilbasi-paskalya',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Yılbaşı / Paskalya Çiçeği',
         fiyat: 380,
         eskiFiyat: null,
@@ -250,6 +275,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'prenses-cami',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Prenses Çamı',
         fiyat: 390,
         eskiFiyat: null,
@@ -260,6 +286,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'kucuk-hanim-aranjman',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Küçük Hanım Aranjmanı',
         fiyat: 620,
         eskiFiyat: 720,
@@ -270,6 +297,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'eforbiya-sut-agaci',
         kategori: 'ev-cicekleri',
+        boyut: 'orta',
         ad: 'Eforbiya (Süt Ağacı)',
         fiyat: 420,
         eskiFiyat: null,
@@ -280,6 +308,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'ciger-sukulent',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Kalanchoe Thyrsiflora (Sukulent)',
         fiyat: 280,
         eskiFiyat: null,
@@ -290,6 +319,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'crassula-morgan',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Crassula Morgan\'s Beauty',
         fiyat: 290,
         eskiFiyat: null,
@@ -300,6 +330,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'echeveria-saksida',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Echeveria (Saksıda Sukulent)',
         fiyat: 260,
         eskiFiyat: null,
@@ -310,6 +341,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'tirtil-sukulent',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Tırtıl Sukulent (Crassula)',
         fiyat: 260,
         eskiFiyat: null,
@@ -320,6 +352,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'sirek-kulagi-sukulent',
         kategori: 'ev-cicekleri',
+        boyut: 'kucuk',
         ad: 'Shrek Kulağı (Crassula Gollum)',
         fiyat: 280,
         eskiFiyat: null,
@@ -330,6 +363,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'kordilin-bitkisi',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Kordilin (Cordyline)',
         fiyat: 580,
         eskiFiyat: null,
@@ -340,6 +374,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'sikas-palmiyesi',
         kategori: 'ev-cicekleri',
+        boyut: 'buyuk',
         ad: 'Sikas (Cycas Palmiyesi)',
         fiyat: 1500,
         eskiFiyat: null,
@@ -352,6 +387,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'pembe-beyaz-acelya',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Pembe Beyaz Açelya',
         fiyat: 490,
         eskiFiyat: 580,
@@ -362,6 +398,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'sari-mini-gul',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Sarı Mini Gül (Saksıda)',
         fiyat: 450,
         eskiFiyat: null,
@@ -372,6 +409,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'cift-renkli-kasimpati',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Çift Renkli Kasımpatı',
         fiyat: 390,
         eskiFiyat: null,
@@ -382,6 +420,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'mercan-kiraz-cicegi',
         kategori: 'bahce-cicekleri',
+        boyut: 'buyuk',
         ad: 'Mercan Kiraz Çiçeği (Ardisia)',
         fiyat: 1240,
         eskiFiyat: null,
@@ -392,6 +431,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'meyveli-kumkuat',
         kategori: 'bahce-cicekleri',
+        boyut: 'buyuk',
         ad: 'Meyveli Kumkuat Ağacı',
         fiyat: 950,
         eskiFiyat: 1120,
@@ -402,6 +442,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'kupeli-cicegi',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Küpeli Çiçeği (Fuchsia)',
         fiyat: 380,
         eskiFiyat: null,
@@ -412,6 +453,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'cennet-bambusu-nandina',
         kategori: 'bahce-cicekleri',
+        boyut: 'buyuk',
         ad: 'Cennet Bambusu (Nandina)',
         fiyat: 520,
         eskiFiyat: null,
@@ -422,6 +464,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'kokulu-lavanta',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Kokulu Lavanta (Saksıda)',
         fiyat: 360,
         eskiFiyat: null,
@@ -432,6 +475,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'fusya-sardunya',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Canlı Fuşya Sardunya',
         fiyat: 340,
         eskiFiyat: null,
@@ -442,6 +486,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'pembe-beyaz-siklamen',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Pembe Beyaz Siklamen',
         fiyat: 370,
         eskiFiyat: null,
@@ -452,6 +497,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'sari-yurops-papatya',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Sarı Yurops (Euryops Papatyası)',
         fiyat: 380,
         eskiFiyat: null,
@@ -462,6 +508,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'cesme-papatyasi',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Çeşme Papatyası',
         fiyat: 350,
         eskiFiyat: null,
@@ -472,6 +519,7 @@ window.FLOWER_HOURS_PRODUCTS = [
     {
         id: 'kokulu-sebboy',
         kategori: 'bahce-cicekleri',
+        boyut: 'orta',
         ad: 'Kokulu Şebboy',
         fiyat: 340,
         eskiFiyat: null,

@@ -774,13 +774,43 @@ header.scrolled .mobile-menu-btn span {
     flex: 1;
 }
 
+.product-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
 .product-cat-label {
     font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--magenta);
-    margin-bottom: 5px;
+}
+
+.size-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+.size-kucuk {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.size-orta {
+    background: #fdf2f8;
+    color: #be185d;
+}
+
+.size-buyuk {
+    background: #f5f3ff;
+    color: #6d28d9;
 }
 
 .product-info h3 {
@@ -1605,6 +1635,19 @@ header.scrolled .mobile-menu-btn span {
     border-radius: 999px;
     margin-bottom: 22px;
     font-size: 14px;
+}
+
+.legal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-muted);
+}
+
+.legal-content strong {
+    color: var(--text-dark);
 }
 
 /* Toast */
