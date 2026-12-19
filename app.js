@@ -394,7 +394,7 @@
         document.getElementById('sepet-sayisi').textContent = ozet.toplamAdet;
         document.getElementById('sepet-ara-toplam').textContent = tlFormat(ozet.araToplam);
         document.getElementById('sepet-kargo').textContent =
-            ozet.kargo === 0 ? '0 TL' : `${tlFormat(ozet.kargo)} (${ozet.kargoEtiket})`;
+            ozet.kargo === 0 ? 'Boyuta göre (150–400 TL)' : `${tlFormat(ozet.kargo)} (${ozet.kargoEtiket})`;
         document.getElementById('sepet-toplam').textContent = tlFormat(ozet.genelToplam);
 
         const kargoMetni = document.getElementById('kargo-durum-metni');
