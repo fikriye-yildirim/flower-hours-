@@ -109,7 +109,7 @@
             return `
                 <article class="category-card ${kat.tema}" onclick="kategoriFiltrele('${kat.id}')">
                     <div class="category-img-wrap">
-                        <img src="${kapak}" alt="${htmlKacir(kat.ad)}" loading="lazy">
+                        <img src="${kapak}" alt="${htmlKacir(kat.ad)}" loading="lazy" decoding="async">
                         <span class="cat-badge">${kat.ikon} ${htmlKacir(kat.ad)}</span>
                         <span class="cat-count">${katUrunleri.length} ürün</span>
                     </div>
@@ -201,7 +201,7 @@
             return `
                 <article class="product-card">
                     <div class="product-img-box" onclick="urunModalAc('${u.id}')">
-                        <img src="${u.resim}" alt="${htmlKacir(u.ad)}" loading="lazy">
+                        <img src="${u.resim}" alt="${htmlKacir(u.ad)}" loading="lazy" decoding="async">
                         ${u.rozet ? `<span class="product-badge">${htmlKacir(u.rozet)}</span>` : ''}
                         <button type="button" class="fav-btn ${favMi ? 'active' : ''}" onclick="event.stopPropagation(); favoriDegistir('${u.id}')" aria-label="Favorilere ekle">
                             ${favMi ? '♥' : '♡'}
@@ -390,7 +390,65 @@
         document.getElementById('sepet-panel').classList.remove('open');
     };
 
-    // Online Ödeme Modalı (iyzico & Stripe)
+    // Yerel tarih formatı (UTC kayması olmadan YYYY-AA-GG)
+    function yerelTarihStr(tarihObj) {
+        const y = tarihObj.getFullYear();
+        const m = String(tarihObj.getMonth() + 1).padStart(2, '0');
+        const d = String(tarihObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function teslimatTarihVeSaatGuncelle() {
+        const simdi = new Date();
+        const saat = simdi.getHours();
+        const bugunStr = yerelTarihStr(simdi);
+
+        const yarin = new Date(simdi);
+        yarin.setDate(yarin.getDate() + 1);
+        const yarinStr = yerelTarihStr(yarin);
+
+        // Saat 21:00 ve sonrasında ertesi gün en erken teslimat tarihi olur
+        const enErkenTarih = saat >= 21 ? yarinStr : bugunStr;
+        const tarihInput = document.getElementById('teslimat-tarih');
+        const saatSelect = document.getElementById('teslimat-saat');
+        const notEl = document.getElementById('teslimat-tarih-notu');
+
+        tarihInput.min = enErkenTarih;
+        if (!tarihInput.value || tarihInput.value < enErkenTarih) {
+            tarihInput.value = enErkenTarih;
+        }
+
+        const bugunSeciliMi = tarihInput.value === bugunStr;
+        let ilkUygunDeger = null;
+
+        Array.from(saatSelect.options).forEach((opt) => {
+            const bitisSaat = parseInt(opt.dataset.end, 10) || 21;
+            const gecmisMi = bugunSeciliMi && saat >= bitisSaat;
+            opt.disabled = gecmisMi;
+            if (!gecmisMi && !ilkUygunDeger) {
+                ilkUygunDeger = opt.value;
+            }
+        });
+
+        // Seçili saat geçmişte kaldıysa otomatik olarak en yakın uygun saate geç
+        if (saatSelect.selectedOptions[0] && saatSelect.selectedOptions[0].disabled && ilkUygunDeger) {
+            saatSelect.value = ilkUygunDeger;
+        }
+
+        if (notEl) {
+            if (saat >= 21) {
+                notEl.textContent = 'Saat 21:00 sonrası siparişlerde teslimat ertesi günden itibaren seçilebilir.';
+            } else if (bugunSeciliMi) {
+                notEl.textContent = 'Bugün için yalnızca yaklaşan uygun teslimat saatleri seçilebilir.';
+            } else {
+                notEl.textContent = 'Seçtiğiniz tarih için tüm teslimat saatleri uygundur.';
+            }
+        }
+    }
+
+    document.getElementById('teslimat-tarih').addEventListener('change', teslimatTarihVeSaatGuncelle);
+
+    // Online Ödeme Modalı (iyzico)
     window.odemeModalAc = function () {
         if (sepet.length === 0) {
             toastGoster('Ödeme için sepetinize çiçek eklemelisiniz.', true);
@@ -399,10 +457,7 @@
 
         sepetKapat();
         const ozet = sepetOzetHesapla();
-        const bugun = new Date().toISOString().split('T')[0];
-        const tarihInput = document.getElementById('teslimat-tarih');
-        tarihInput.min = bugun;
-        if (!tarihInput.value) tarihInput.value = bugun;
+        teslimatTarihVeSaatGuncelle();
 
         document.getElementById('odeme-ozet').innerHTML = `
             <strong>Sipariş Özeti (${ozet.toplamAdet} ürün)</strong>
@@ -422,14 +477,6 @@
     window.odemeModalKapat = function () {
         document.getElementById('odeme-modal').classList.add('hidden');
     };
-
-    // Sağlayıcı kart vurgusu
-    document.querySelectorAll('input[name="odeme-saglayici"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
-            document.getElementById('opt-iyzico').classList.toggle('active', radio.value === 'iyzico' && radio.checked);
-            document.getElementById('opt-stripe').classList.toggle('active', radio.value === 'stripe' && radio.checked);
-        });
-    });
 
     function whatsappSiparisLinki(customer, ozet) {
         const urunSatirlari = sepet.map((s) => `• ${s.ad} (${s.adet} adet) - ${tlFormat(s.fiyat * s.adet)}`).join('\n');
@@ -470,7 +517,20 @@
     document.getElementById('odeme-form').addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const saglayici = document.querySelector('input[name="odeme-saglayici"]:checked').value;
+        const sozlesmeOnay = document.getElementById('sozlesme-onay');
+        if (!sozlesmeOnay || !sozlesmeOnay.checked) {
+            toastGoster('Devam etmek için yasal sözleşmeleri onaylamalısınız.', true);
+            return;
+        }
+
+        const tarihInput = document.getElementById('teslimat-tarih');
+        teslimatTarihVeSaatGuncelle();
+        if (tarihInput.value < tarihInput.min) {
+            toastGoster('Geçmiş bir teslimat tarihi seçilemez.', true);
+            return;
+        }
+
+        const saglayici = 'iyzico';
         const gonderBtn = document.getElementById('odeme-gonder-btn');
         const customer = {
             adSoyad: document.getElementById('musteri-ad').value.trim(),
@@ -478,7 +538,7 @@
             email: document.getElementById('musteri-email').value.trim(),
             sehir: document.getElementById('musteri-sehir').value.trim(),
             adres: document.getElementById('musteri-adres').value.trim(),
-            teslimatTarihi: document.getElementById('teslimat-tarih').value,
+            teslimatTarihi: tarihInput.value,
             teslimatSaati: document.getElementById('teslimat-saat').value,
             not: document.getElementById('cicek-notu').value.trim()
         };
@@ -488,7 +548,7 @@
             return;
         }
 
-        const endpoint = saglayici === 'stripe' ? '/api/checkout' : '/api/iyzico';
+        const endpoint = '/api/iyzico';
         const eskiYazi = gonderBtn.textContent;
         gonderBtn.disabled = true;
         gonderBtn.textContent = 'Güvenli ödeme sayfasına bağlanılıyor...';

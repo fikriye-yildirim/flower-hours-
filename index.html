@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261220b">
+    <link rel="stylesheet" href="style.css?v=20261220c">
 </head>
 <body>
 
@@ -75,16 +75,16 @@
 
             <div class="hero-trust">
                 <div class="trust-item">
-                    <span>🚚</span>
-                    <span>Aynı Gün Teslimat</span>
+                    <span>📍</span>
+                    <span>Nazilli / Aydın İçi Teslimat</span>
                 </div>
                 <div class="trust-item">
                     <span>💐</span>
-                    <span>%100 Taze Çiçek</span>
+                    <span>%100 Canlı Saksı Çiçeği</span>
                 </div>
                 <div class="trust-item">
                     <span>🔒</span>
-                    <span>iyzico &amp; Stripe Güvenli Ödeme</span>
+                    <span>iyzico 3D Secure Güvenli Ödeme</span>
                 </div>
             </div>
         </div>
@@ -139,6 +139,11 @@
 
             <!-- Ürün Kartları -->
             <div class="catalog-grid" id="catalog-grid"></div>
+            <noscript>
+                <p style="text-align:center; padding:24px; color:#6c5673;">
+                    Çiçek kataloğunu görüntülemek için tarayıcınızda JavaScript'i etkinleştirin veya <strong>0506 111 47 21</strong> numaramızdan bize ulaşın.
+                </p>
+            </noscript>
 
             <!-- Daha Fazla Çeşit İçin İletişim Kutusu -->
             <div class="more-varieties-banner">
@@ -169,13 +174,13 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon f-coral">⚡</div>
-                    <h3>Aynı Gün Teslimat</h3>
-                    <p>Seçtiğiniz tarih ve saat aralığında özel çiçek kuryemizle güvenle teslim.</p>
+                    <h3>Nazilli &amp; Aydın Teslimat</h3>
+                    <p>Nazilli ve yakın Aydın ilçelerine seçtiğiniz tarih ve saat aralığında özel çiçek kuryemizle teslim.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon f-emerald">💳</div>
-                    <h3>Güvenli Kart Ödeme</h3>
-                    <p>iyzico ve Stripe 256-bit SSL korumalı online kredi/banka kartı ödeme altyapısı.</p>
+                    <h3>iyzico Güvenli Ödeme</h3>
+                    <p>iyzico 256-bit SSL ve 3D Secure korumalı online kredi/banka kartı ödeme altyapısı.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon f-gold">💌</div>
@@ -198,7 +203,7 @@
                 <div class="payment-badges">
                     <span>256-bit SSL</span>
                     <span>3D Secure</span>
-                    <span>Stripe</span>
+                    <span>iyzico Korumalı Alışveriş</span>
                 </div>
             </div>
 
@@ -276,7 +281,7 @@
                     </div>
                     <p id="qv-desc"></p>
                     <div class="qv-perks">
-                        <span id="qv-delivery">🚚 Boyuta göre özel çiçek teslimatı</span>
+                        <span id="qv-delivery">🚚 Özel araçlı çiçek teslimatı: 1.000 TL</span>
                         <span>✓ Taze canlı saksı çiçeği garantisi</span>
                         <span>✓ Ücretsiz özel hediye notu</span>
                     </div>
@@ -286,7 +291,7 @@
         </div>
     </div>
 
-    <!-- Online Ödeme & Teslimat Modalı (iyzico & Stripe) -->
+    <!-- Online Ödeme & Teslimat Modalı (iyzico) -->
     <div id="odeme-modal" class="modal-backdrop hidden" onclick="odemeModalKapat()">
         <div class="modal-card checkout-modal" onclick="event.stopPropagation()">
             <div class="modal-top">
@@ -296,6 +301,10 @@
 
             <form id="odeme-form" class="styled-form">
                 <div class="checkout-summary-box" id="odeme-ozet"></div>
+
+                <div class="delivery-zone-alert">
+                    📍 <strong>Teslimat Bölgesi:</strong> Canlı çiçeklerin zarar görmemesi için şu an yalnızca <strong>Nazilli ve çevresi (Aydın)</strong> içine özel araçlı teslimat yapılmaktadır.
+                </div>
 
                 <div class="form-section-title">1. Teslimat Bilgileri</div>
                 <div class="form-row">
@@ -315,8 +324,15 @@
                         <input type="email" id="musteri-email" placeholder="ornek@eposta.com" required>
                     </label>
                     <label>
-                        İlçe / Şehir *
-                        <input type="text" id="musteri-sehir" value="Nazilli / Aydın" required>
+                        Teslimat Bölgesi (Aydın İçi) *
+                        <select id="musteri-sehir" required>
+                            <option value="Nazilli / Aydın" selected>Nazilli / Aydın</option>
+                            <option value="Atça / Aydın">Atça / Aydın</option>
+                            <option value="Sultanhisar / Aydın">Sultanhisar / Aydın</option>
+                            <option value="Kuyucak / Aydın">Kuyucak / Aydın</option>
+                            <option value="Bozdoğan / Aydın">Bozdoğan / Aydın</option>
+                            <option value="Aydın Merkez (Efeler)">Aydın Merkez (Efeler)</option>
+                        </select>
                     </label>
                 </div>
 
@@ -333,47 +349,61 @@
                     <label>
                         Teslimat Saat Aralığı *
                         <select id="teslimat-saat" required>
-                            <option value="09:00 - 12:00">09:00 - 12:00 (Sabah)</option>
-                            <option value="12:00 - 15:00" selected>12:00 - 15:00 (Öğle)</option>
-                            <option value="15:00 - 18:00">15:00 - 18:00 (Öğleden Sonra)</option>
-                            <option value="18:00 - 21:00">18:00 - 21:00 (Akşam)</option>
+                            <option value="09:00 - 12:00" data-end="12">09:00 - 12:00 (Sabah)</option>
+                            <option value="12:00 - 15:00" data-end="15">12:00 - 15:00 (Öğle)</option>
+                            <option value="15:00 - 18:00" data-end="18">15:00 - 18:00 (Öğleden Sonra)</option>
+                            <option value="18:00 - 21:00" data-end="21">18:00 - 21:00 (Akşam)</option>
                         </select>
                     </label>
                 </div>
+                <small id="teslimat-tarih-notu" class="delivery-date-note"></small>
 
                 <label>
                     Çiçek Kartı Notunuz (İsteğe Bağlı)
                     <input type="text" id="cicek-notu" placeholder="Örn: Doğum günün kutlu olsun, seni çok seviyorum!">
                 </label>
 
-                <div class="form-section-title">2. Online Ödeme Altyapısı Seçin</div>
-                <div class="provider-grid">
-                    <label class="provider-option active" id="opt-iyzico">
+                <div class="form-section-title">2. Güvenli Online Kart Ödeme</div>
+                <div class="provider-single">
+                    <div class="provider-option active" id="opt-iyzico">
                         <input type="radio" name="odeme-saglayici" value="iyzico" checked>
                         <div class="provider-content">
                             <img src="resimler/iyzico-ile-ode.svg" alt="iyzico ile Öde" class="iyzico-checkout-logo">
-                            <small>Türkiye kartları • 6 aya kadar taksit • 3D Secure</small>
+                            <small>Türkiye banka &amp; kredi kartları • 6 aya kadar taksit • 256-bit SSL &amp; 3D Secure</small>
                         </div>
-                    </label>
-
-                    <label class="provider-option" id="opt-stripe">
-                        <input type="radio" name="odeme-saglayici" value="stripe">
-                        <div class="provider-content">
-                            <strong>Stripe ile Öde</strong>
-                            <small>Visa / Mastercard / Apple Pay • Uluslararası kartlar</small>
-                        </div>
-                    </label>
+                    </div>
                 </div>
+
+                <label class="legal-consent-box">
+                    <input type="checkbox" id="sozlesme-onay" required>
+                    <span>
+                        <a href="mesafeli-satis-sozlesmesi.html" target="_blank" rel="noopener">Mesafeli Satış Sözleşmesi</a>,
+                        <a href="iptal-iade-kosullari.html" target="_blank" rel="noopener">Teslimat, İptal ve İade Koşulları</a> ile
+                        <a href="kvkk-gizlilik.html" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>'ni okudum, onaylıyorum. *
+                    </span>
+                </label>
 
                 <!-- Ödeme sunucusu bilgilendirme alanı -->
                 <div id="odeme-bilgi-kutusu" class="payment-info-box hidden"></div>
 
                 <button type="submit" class="checkout-btn" id="odeme-gonder-btn">
-                    Güvenli Ödeme Sayfasına Git
+                    iyzico Güvenli Ödeme Sayfasına Git
                 </button>
             </form>
         </div>
     </div>
+
+    <!-- Sabit WhatsApp Hızlı Erişim Butonu -->
+    <a href="https://wa.me/905061114721?text=Merhaba%20Flower%20Hours%2C%20%C3%A7i%C3%A7ek%20sipari%C5%9Fi%20ve%20%C3%A7e%C5%9Fitleriniz%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
+       target="_blank"
+       rel="noopener"
+       class="floating-wa"
+       aria-label="WhatsApp ile İletişime Geç">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path d="M16.01 3C8.84 3 3 8.83 3 16c0 2.3.6 4.54 1.74 6.52L3 29l6.66-1.74A12.96 12.96 0 0 0 16.01 29C23.18 29 29 23.17 29 16S23.18 3 16.01 3zm0 23.7c-2.06 0-4.08-.56-5.84-1.6l-.42-.25-3.95 1.03 1.05-3.85-.27-.44A10.67 10.67 0 0 1 5.3 16c0-5.9 4.8-10.7 10.71-10.7 5.9 0 10.7 4.8 10.7 10.7 0 5.9-4.8 10.7-10.7 10.7zm5.87-8.01c-.32-.16-1.9-.94-2.2-1.05-.29-.11-.51-.16-.72.16-.21.32-.83 1.05-1.02 1.26-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.6-1.6-.96-.86-1.61-1.92-1.8-2.24-.19-.32-.02-.5.14-.66.15-.15.32-.38.48-.56.16-.19.21-.32.32-.53.11-.22.05-.4-.03-.56-.08-.16-.72-1.74-.99-2.38-.26-.62-.53-.54-.72-.55h-.62c-.21 0-.56.08-.86.4-.29.32-1.12 1.1-1.12 2.68s1.15 3.11 1.31 3.32c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.46.21 2.01.13.61-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.29-.21-.61-.37z"/>
+        </svg>
+        <span class="floating-wa-text">WhatsApp</span>
+    </a>
 
     <!-- Sipariş Başarılı Modalı (Yalnızca doğrulanmış ödeme dönüşünde açılır) -->
     <div id="basari-modal" class="modal-backdrop hidden" onclick="basariModalKapat()">
@@ -389,7 +419,7 @@
     <!-- Bildirim (Toast) -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="products.js?v=20261220b"></script>
-    <script src="app.js?v=20261220b"></script>
+    <script src="products.js?v=20261220c"></script>
+    <script src="app.js?v=20261220c"></script>
 </body>
 </html>
