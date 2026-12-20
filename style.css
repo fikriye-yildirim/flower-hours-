@@ -1066,6 +1066,24 @@ header.scrolled .mobile-menu-btn span {
     max-width: 360px;
 }
 
+.iyzico-footer-band {
+    margin-bottom: 14px;
+}
+
+.iyzico-band-img {
+    max-width: 100%;
+    height: 30px;
+    width: auto;
+    display: block;
+}
+
+.iyzico-checkout-logo {
+    height: 22px;
+    width: auto;
+    display: block;
+    margin-bottom: 4px;
+}
+
 .payment-badges {
     display: flex;
     flex-wrap: wrap;
