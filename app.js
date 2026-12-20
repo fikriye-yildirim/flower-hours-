@@ -210,7 +210,7 @@
                     <div class="product-info">
                         <div class="product-meta-row">
                             <span class="product-cat-label">${htmlKacir(kategoriAdiBul(u.kategori))}</span>
-                            <span class="size-pill size-${u.boyut || 'orta'}">${boyut.etiket} • +${boyut.ucret} TL teslimat</span>
+                            <span class="size-pill size-${u.boyut || 'orta'}">Teslimat: +${tlFormat(boyut.ucret)}</span>
                         </div>
                         <h3 onclick="urunModalAc('${u.id}')">${htmlKacir(u.ad)}</h3>
                         <p class="product-desc">${htmlKacir(u.aciklama)}</p>
@@ -249,14 +249,14 @@
         const boyut = boyutBilgisiBul(urun.boyut);
         document.getElementById('qv-img').src = urun.resim;
         document.getElementById('qv-img').alt = urun.ad;
-        document.getElementById('qv-cat').textContent = `${kategoriAdiBul(urun.kategori)} • ${boyut.etiket}`;
+        document.getElementById('qv-cat').textContent = kategoriAdiBul(urun.kategori);
         document.getElementById('qv-title').textContent = urun.ad;
         document.getElementById('qv-price').textContent = tlFormat(urun.fiyat);
         document.getElementById('qv-old-price').textContent = urun.eskiFiyat ? tlFormat(urun.eskiFiyat) : '';
         document.getElementById('qv-desc').textContent = urun.aciklama;
         const qvDelivery = document.getElementById('qv-delivery');
         if (qvDelivery) {
-            qvDelivery.textContent = `🚚 ${boyut.etiket} özel çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
+            qvDelivery.textContent = `🚚 Özel araçlı çiçek teslimatı: ${tlFormat(boyut.ucret)}`;
         }
 
         const btn = document.getElementById('qv-add-btn');
@@ -346,17 +346,13 @@
             document.getElementById('sepet-kargo').textContent = '0 TL';
         } else {
             kargoSatiri.classList.remove('hidden');
-            document.getElementById('sepet-kargo').textContent = `${tlFormat(ozet.kargo)} (${ozet.kargoEtiket})`;
+            document.getElementById('sepet-kargo').textContent = tlFormat(ozet.kargo);
         }
 
         document.getElementById('sepet-toplam').textContent = tlFormat(ozet.genelToplam);
 
         const kargoMetni = document.getElementById('kargo-durum-metni');
-        if (sepet.length === 0) {
-            kargoMetni.textContent = '🚚 Boyuta göre teslimat: Küçük 150 TL • Orta 250 TL • Büyük 400 TL';
-        } else {
-            kargoMetni.textContent = `🚚 Sepet teslimat sınıfı: ${ozet.kargoEtiket} (${tlFormat(ozet.kargo)}) — tek kurye ücreti`;
-        }
+        kargoMetni.textContent = '🚚 Tüm siparişlerde özel araçlı teslimat ücreti: 1.000 TL';
 
         const listeEl = document.getElementById('sepet-listesi');
         const odemeBtn = document.getElementById('odemeye-gec-btn');
@@ -411,7 +407,7 @@
         document.getElementById('odeme-ozet').innerHTML = `
             <strong>Sipariş Özeti (${ozet.toplamAdet} ürün)</strong>
             <div style="margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat (${ozet.kargoEtiket}): ${tlFormat(ozet.kargo)}</span>
+                <span>Ara Toplam: ${tlFormat(ozet.araToplam)} • Teslimat: ${tlFormat(ozet.kargo)}</span>
                 <strong style="color:var(--magenta);">${tlFormat(ozet.genelToplam)}</strong>
             </div>
         `;
@@ -441,7 +437,7 @@
             'Merhaba Flower Hours, yeni çiçek siparişi oluşturmak istiyorum:',
             '',
             urunSatirlari,
-            `Teslimat (${ozet.kargoEtiket}): ${tlFormat(ozet.kargo)}`,
+            `Teslimat: ${tlFormat(ozet.kargo)}`,
             `Toplam: ${tlFormat(ozet.genelToplam)}`,
             '',
             `Alıcı: ${customer.adSoyad}`,

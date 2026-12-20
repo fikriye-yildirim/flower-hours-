@@ -1,8 +1,8 @@
-// Sunucu tarafı güvenilir fiyat ve boyuta göre teslimat ücreti listesi (Stripe ve iyzico doğrulaması)
+// Sunucu tarafı güvenilir fiyat ve sabit teslimat ücreti listesi (Stripe ve iyzico doğrulaması)
 const TESLIMAT_UCRETLERI = {
-    kucuk: { etiket: 'Küçük Boy', ucret: 150 },
-    orta:  { etiket: 'Orta Boy',  ucret: 250 },
-    buyuk: { etiket: 'Büyük Boy', ucret: 400 }
+    kucuk: { etiket: 'Sabit Teslimat', ucret: 1000 },
+    orta:  { etiket: 'Sabit Teslimat', ucret: 1000 },
+    buyuk: { etiket: 'Sabit Teslimat', ucret: 1000 }
 };
 
 const CATALOG = {
